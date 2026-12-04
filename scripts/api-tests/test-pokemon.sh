@@ -14,9 +14,9 @@ curl -s -X POST "$POKEMON_API" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{
-    "name": "Pikachu",
-    "type": "Electric",
-    "level": 25
+    "nombre": "Pikachu",
+    "tipo": "Electrico",
+    "nivel": 25
   }'
 
 echo -e "\n=== 4. PUT editar Pokemon (ID=1) ==="
@@ -24,9 +24,9 @@ curl -s -X PUT "$POKEMON_API/1" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{
-    "name": "Raichu",
-    "type": "Electric",
-    "level": 30
+    "nombre": "Raichu",
+    "tipo": "Electrico",
+    "nivel": 30
   }'
 
 echo -e "\n=== 5. DELETE eliminar Pokemon (ID=2) ==="
