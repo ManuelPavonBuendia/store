@@ -20,6 +20,10 @@ import es.etg.daw.dawes.store.pokemon.domain.model.Pokemon;
 import es.etg.daw.dawes.store.pokemon.infraestructure.mapper.PokemonMapper;
 import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonRequest;
 import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -36,6 +40,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RequestMapping("/api/v1/pokemons")
 @RequiredArgsConstructor
 
+@Tag(
+        name = "Pokémon Store",
+        description = "Endpoints para consultar, registrar, actualizar y eliminar Pokémon en el catálogo de la tienda"
+)
 public class PokemonController {
 
   private final CreatePokemonService createPokemonService;
@@ -60,7 +68,10 @@ public class PokemonController {
 
     return ResponseEntity.created(location).body(response);
   }
-
+  @Operation(
+            summary = "Listar todos los Pokémon",
+            description = "Devuelve el listado completo de Pokémon disponibles en la tienda."
+  )
   @GetMapping
   public ResponseEntity<List<PokemonResponse>> allPokemon() {
     List<PokemonResponse> pokemons = findPokemonService.findAll()
@@ -77,6 +88,16 @@ public class PokemonController {
     return ResponseEntity.noContent().build();
   }
 
+  @Operation(
+            summary = "Actualizar un Pokémon existente",
+            description = "Modifica los datos de un Pokémon identificado por su ID y devuelve su representación actualizada."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Pokémon actualizado correctamente"),
+            @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos"),
+            @ApiResponse(responseCode = "404", description = "Pokémon no encontrado")
+    })
+    
   @PutMapping("/{id}")
   public ResponseEntity<PokemonResponse> editPokemon(
       @PathVariable int id,
