@@ -106,11 +106,11 @@ public class PokemonController {
             summary = "Actualizar un Pokémon existente",
             description = "Modifica los datos de un Pokémon identificado por su ID y devuelve su representación actualizada."
     )
-    @ApiResponses({
+  @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Pokémon actualizado correctamente"),
             @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos"),
             @ApiResponse(responseCode = "404", description = "Pokémon no encontrado")
-    })
+  })
     
   @PutMapping("/{id}")
   public ResponseEntity<PokemonResponse> editPokemon(
