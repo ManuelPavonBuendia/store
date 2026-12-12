@@ -4,11 +4,9 @@ import java.net.URI;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import org.springframework.web.util.HtmlUtils;
 
 import es.etg.daw.dawes.store.pokemon.application.command.CreatePokemonCommand;
 import es.etg.daw.dawes.store.pokemon.application.command.EditPokemonCommand;
@@ -27,9 +25,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -52,6 +48,14 @@ public class PokemonController {
   private final EditPokemonService editPokemonService;
   private final PokemonMapper pokemonMapper;
 
+  @Operation(
+        summary = "Crear un Pokémon",
+        description = "Registra un nuevo Pokémon en el catálogo de la tienda."
+  )
+  @ApiResponses({
+          @ApiResponse(responseCode = "201", description = "Pokémon creado correctamente"),
+          @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos")
+  })
   @PostMapping
   public ResponseEntity<PokemonResponse> createPokemon(
       @Valid @RequestBody PokemonRequest request) {
@@ -72,6 +76,7 @@ public class PokemonController {
             summary = "Listar todos los Pokémon",
             description = "Devuelve el listado completo de Pokémon disponibles en la tienda."
   )
+  @ApiResponse(responseCode = "200", description = "Listado de Pokémon")
   @GetMapping
   public ResponseEntity<List<PokemonResponse>> allPokemon() {
     List<PokemonResponse> pokemons = findPokemonService.findAll()
@@ -82,7 +87,16 @@ public class PokemonController {
     return ResponseEntity.ok(pokemons);
   }
 
+  @Operation(
+        summary = "Eliminar un Pokémon",
+        description = "Elimina del catálogo el Pokémon identificado por su ID."
+  )
+  @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Pokémon eliminado correctamente"),
+            @ApiResponse(responseCode = "404", description = "Pokémon no encontrado")
+  })
   @DeleteMapping("/{id}")
+
   public ResponseEntity<Void> deletePokemon(@PathVariable int id) {
     deletePokemonService.delete(id);
     return ResponseEntity.noContent().build();
@@ -92,11 +106,11 @@ public class PokemonController {
             summary = "Actualizar un Pokémon existente",
             description = "Modifica los datos de un Pokémon identificado por su ID y devuelve su representación actualizada."
     )
-    @ApiResponses({
+  @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Pokémon actualizado correctamente"),
             @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos"),
             @ApiResponse(responseCode = "404", description = "Pokémon no encontrado")
-    })
+  })
     
   @PutMapping("/{id}")
   public ResponseEntity<PokemonResponse> editPokemon(
