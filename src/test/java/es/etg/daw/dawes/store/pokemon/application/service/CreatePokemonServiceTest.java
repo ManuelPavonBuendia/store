@@ -1,4 +1,4 @@
-package es.etg.daw.dawes.store.pokemon.application.usecase;
+package es.etg.daw.dawes.store.pokemon.application.service;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -7,7 +7,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import es.etg.daw.dawes.store.pokemon.application.command.CreatePokemonCommand;
-import es.etg.daw.dawes.store.pokemon.application.service.CreatePokemonService;
+import es.etg.daw.dawes.store.pokemon.application.usecase.CreatePokemonUseCase;
 import es.etg.daw.dawes.store.pokemon.domain.model.Pokemon;
 import static org.mockito.Mockito.when;
 

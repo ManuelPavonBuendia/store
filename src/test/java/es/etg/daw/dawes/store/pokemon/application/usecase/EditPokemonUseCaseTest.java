@@ -8,7 +8,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +26,9 @@ class EditPokemonUseCaseTest {
     @Mock
     private PokemonRepository pokemonRepository;
 
+    @Mock
+    private FindPokemonByIdUseCase findPokemonByIdUseCase;
+
     @InjectMocks
     private EditPokemonUseCase editPokemonUseCase;
 
@@ -34,8 +36,7 @@ class EditPokemonUseCaseTest {
     void update_whenPokemonDoesNotExist_shouldThrowException() {
         // Preparar
         EditPokemonCommand comando = new EditPokemonCommand(99, "nuevo.png", 30.0);
-        when(pokemonRepository.getById(99)).thenReturn(Optional.empty());
-
+        when(findPokemonByIdUseCase.findById(99)).thenThrow(new PokemonNotFoundException(99));
         // Ejecutar y verificar excepción
         assertThrows(PokemonNotFoundException.class,
                 () -> editPokemonUseCase.update(comando));
@@ -49,7 +50,7 @@ class EditPokemonUseCaseTest {
         // Preparar Pokémon existente
         Pokemon existente = new Pokemon(5, "Charmander", "Fuego",
                 "charmander.png", 10.0, LocalDateTime.now());
-        when(pokemonRepository.getById(5)).thenReturn(Optional.of(existente));
+        when(findPokemonByIdUseCase.findById(5)).thenReturn(existente);
         when(pokemonRepository.save(any(Pokemon.class)))
                 .thenAnswer(inv -> inv.getArgument(0));
 

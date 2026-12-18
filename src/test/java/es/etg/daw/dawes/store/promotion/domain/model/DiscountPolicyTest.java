@@ -1,11 +1,10 @@
-package es.etg.daw.dawes.store.promotion.model;
+package es.etg.daw.dawes.store.promotion.domain.model;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import es.etg.daw.dawes.store.promotion.domain.model.DiscountPolicy;
 
 import static org.assertj.core.api.Assertions.*;
 

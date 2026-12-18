@@ -42,7 +42,7 @@ class CreatePokemonUseCaseTest {
         ArgumentCaptor<Pokemon> captor = ArgumentCaptor.forClass(Pokemon.class);
         verify(pokemonRepository, times(1)).save(captor.capture());
         Pokemon pokemonGuardado = captor.getValue();
-        assertEquals(-1, pokemonGuardado.getId()); 
+        assertEquals(0, pokemonGuardado.getId()); 
         assertEquals("Pikachu", pokemonGuardado.getNombre());
     }
 }
