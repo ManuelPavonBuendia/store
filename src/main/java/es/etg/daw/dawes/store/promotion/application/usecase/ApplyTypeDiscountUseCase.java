@@ -3,6 +3,8 @@ package es.etg.daw.dawes.store.promotion.application.usecase;
 import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonRequest;
 import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonResponse;
 import es.etg.daw.dawes.store.promotion.application.command.ApplyTypeDiscountCommand;
+import es.etg.daw.dawes.store.promotion.application.result.ApplyTypeDiscountResult;
+import es.etg.daw.dawes.store.promotion.application.result.FailedUpdate;
 import es.etg.daw.dawes.store.promotion.domain.model.DiscountPolicy;
 import es.etg.daw.dawes.store.promotion.domain.repository.PokemonCatalogRepository;
 
@@ -15,8 +17,10 @@ public class ApplyTypeDiscountUseCase {
 
     private PokemonCatalogRepository pokemonCatalogRepository;
 
-    public List<PokemonResponse> apply(ApplyTypeDiscountCommand comando) {
-        List<PokemonResponse> resultado = new ArrayList<>();
+    public ApplyTypeDiscountResult apply(ApplyTypeDiscountCommand comando) {
+        List<PokemonResponse> actualizados = new ArrayList<>();
+        List<FailedUpdate> fallidos = new ArrayList<>();
+
         DiscountPolicy policy = DiscountPolicy.builder()
                 .discountPercentage(comando.descuento())
                 .build();
@@ -26,16 +30,17 @@ public class ApplyTypeDiscountUseCase {
                 .toList();
 
         for (PokemonResponse p : pokemonsTipo) {
-            double nuevoPrecio = policy.applyTo(p.precio());
-            PokemonRequest updatedRequest = new PokemonRequest(
-                    p.nombre(),
-                    p.tipo(),
-                    p.foto(),
-                    nuevoPrecio
-            );
-            resultado.add(pokemonCatalogRepository.update(p.id(), updatedRequest));
+            try {
+                double nuevoPrecio = policy.applyTo(p.precio());
+                PokemonRequest updatedRequest = new PokemonRequest(
+                        p.nombre(), p.tipo(), p.foto(), nuevoPrecio);
+                actualizados.add(pokemonCatalogRepository.update(p.id(), updatedRequest));
+            } catch (RuntimeException e) {
+                String motivo = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+                fallidos.add(new FailedUpdate(p.id(), p.nombre(), motivo));
+            }
         }
 
-        return resultado;
+        return new ApplyTypeDiscountResult(actualizados, fallidos);
     }
 }
